@@ -43,7 +43,6 @@ class MMAgent(nn.Module):
         seq_len = candidates_id.size(1)
         rewards = [[] for _ in range(seq_len)]
         continuous_success_threshold = 3
-
         self.init_short_history(action.size(0))
         for i in range(action.size(0)):
             last_road_id = last_matched_road[i].item()
@@ -52,11 +51,10 @@ class MMAgent(nn.Module):
                     reward = self.mask_reward
                     self.continuous_successes[i] = 0
                 else:
-                    selected_candidate_id = candidates_id[i, j, action[i, j]]
-
-                    self.short_term_history[i][1] = self.short_term_history[i][0]
-                    self.short_term_history[i][0] = selected_candidate_id
-
+                    selected_candidate_id = candidates_id[i, j, action[i, j]].item()
+                    previous_roads = self.short_term_history[i]
+                    is_detour = (selected_candidate_id != last_road_id
+                                 and selected_candidate_id == previous_roads[1])
                     if action[i, j] == tgt_roads[i, j].item():
                         reward = self.correct_reward
                         self.continuous_successes[i] += 1
@@ -64,22 +62,18 @@ class MMAgent(nn.Module):
                             reward += self.continuous_success_reward
                     else:
                         reward = -self.correct_reward
-                        connectivity = road_graph.connectivity_distances.get((last_road_id, selected_candidate_id.item()),-1)
+                        connectivity = road_graph.connectivity_distances.get((last_road_id, selected_candidate_id), -1)
                         if connectivity == -1:
                             reward += -self.connectivity_reward
                         elif connectivity > 2:
-                            reward += -self.connectivity_reward/2
-                        else:
-                            reward += 0
+                            reward += -self.connectivity_reward / 2
                         self.continuous_successes[i] = 0
-                        if selected_candidate_id.item() != self.short_term_history[i][0] and \
-                                selected_candidate_id.item() == self.short_term_history[i][1]:
+                        if is_detour:
                             reward += -self.detour_penalty
-
-                    last_road_id = selected_candidate_id.item()
-
+                    previous_roads[1] = previous_roads[0]
+                    previous_roads[0] = selected_candidate_id
+                    last_road_id = selected_candidate_id
                 rewards[j].append(reward)
-
         return torch.tensor(rewards).transpose(0, 1)
 
     def update_target_net(self):
