@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-08T06:24:30Z","command":"baseline upstream audit","exit_code":1,"values":{"missing_data":true,"path_mismatch":true,"oracle_candidates":true,"detour_penalty_reachable":false}}
