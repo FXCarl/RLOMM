@@ -1,0 +1,18 @@
+{
+  "city": "synthetic",
+  "seed": 12418,
+  "training_episode": 1,
+  "learning_rate": 0.001,
+  "train_batch_size": 4,
+  "test_batch_size": 4,
+  "optimize_batch_size": 1,
+  "gamma": 0.8,
+  "target_update_interval": 4,
+  "downsample_rate": 0.5,
+  "match_interval": 4,
+  "correct_reward": 0.5,
+  "mask_reward": 0,
+  "continuous_success_reward": 0.01,
+  "connectivity_reward": 0.02,
+  "detour_penalty": 0.05
+}
